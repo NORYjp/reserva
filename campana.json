@@ -1,68 +1,68 @@
 {
- "updated": "2026-11-12",
+ "updated": "2026-11-21",
  "until": "2026-12-26",
  "sets": [
   {
    "id": "OI_MILK_BOX",
    "kind": "box",
    "name": "OI MILK",
-   "n": 0,
-   "wait": 2,
-   "st": "wait"
+   "n": 2,
+   "wait": 0,
+   "st": "low"
   },
   {
    "id": "OI_OIL_BOX",
    "kind": "box",
    "name": "OI OIL",
-   "n": 1,
-   "wait": 1,
-   "st": "last"
+   "n": 2,
+   "wait": 0,
+   "st": "low"
   },
   {
    "id": "LOVE_SMOOTH_BOX",
    "kind": "box",
    "name": "LOVE SMOOTH",
-   "n": 0,
-   "wait": 3,
-   "st": "wait"
+   "n": 3,
+   "wait": 0,
+   "st": "ok"
   },
   {
    "id": "LOVE_CURL_BOX",
    "kind": "box",
    "name": "LOVE CURL",
-   "n": 1,
-   "wait": 4,
-   "st": "last"
+   "n": 5,
+   "wait": 0,
+   "st": "ok"
   },
   {
    "id": "MINU_BOX",
    "kind": "box",
    "name": "MINU",
-   "n": 1,
-   "wait": 1,
-   "st": "last"
+   "n": 2,
+   "wait": 0,
+   "st": "low"
   },
   {
    "id": "HOG_BOX",
    "kind": "box",
    "name": "HEART OF GLASS",
-   "n": 1,
-   "wait": 1,
-   "st": "last"
+   "n": 2,
+   "wait": 0,
+   "st": "low"
   },
   {
    "id": "NOUNOU_BOX",
    "kind": "box",
    "name": "NOUNOU",
-   "n": 1,
-   "wait": 1,
-   "st": "last"
+   "n": 2,
+   "wait": 0,
+   "st": "low"
   },
   {
    "id": "OI_COND_SINGLE",
    "kind": "single",
    "name": "OI CONDITIONER 250 ml",
-   "n": 9,
+   "n": 4,
    "wait": 0,
    "st": "ok"
   },
@@ -78,17 +78,17 @@
    "id": "OI_OIL_SC",
    "kind": "sc",
    "name": "OI OIL",
-   "n": 1,
+   "n": 5,
    "wait": 0,
-   "st": "last"
+   "st": "ok"
   },
   {
    "id": "OI_MILK_SC",
    "kind": "sc",
    "name": "OI MILK",
-   "n": 1,
+   "n": 2,
    "wait": 0,
-   "st": "last"
+   "st": "low"
   },
   {
    "id": "LOVE_SMOOTH_SC",
@@ -102,17 +102,17 @@
    "id": "MINU_SC",
    "kind": "sc",
    "name": "MINU",
-   "n": 2,
+   "n": 1,
    "wait": 0,
-   "st": "low"
+   "st": "last"
   },
   {
    "id": "LOVE_CURL_SC",
    "kind": "sc",
    "name": "LOVE CURL",
-   "n": 1,
+   "n": 0,
    "wait": 0,
-   "st": "last"
+   "st": "order"
   },
   {
    "id": "MOMO_SC",
