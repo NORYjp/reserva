@@ -1053,7 +1053,7 @@ var tr=false;addEventListener('scroll',function(){if(!tr){tr=true;requestAnimati
 <button class="music" id="musicBtn" aria-label="music" title="Music">♪</button>
 <script>
 /* 画面に最初にさわった時に音楽を流す（ブラウザの決まりで、開いただけでは音が出せない）。♪で止める・流す。次に開いた時はまた流す */
-(function(){var a=document.getElementById('bgm'),b=document.getElementById('musicBtn');a.volume=.45;var off=false;try{localStorage.removeItem('thmusic')}catch(e){} /* 開くたびに毎回流す（止めたことは覚えない）2026-10-05 Nory */
+(function(){var a=document.getElementById('bgm'),b=document.getElementById('musicBtn');a.volume=.45;var off=true; /* 【11/24 Nory】音楽はオフ：開いても流さない。♪を押した人だけ流れる */try{localStorage.removeItem('thmusic')}catch(e){} /* 開くたびに毎回流す（止めたことは覚えない）2026-10-05 Nory */
 function ui(){b.className='music '+(a.paused?'off':'on');}
 /* 【10/8 Nory】iPhoneは audio.volume が効かず最大の音になるので、Web Audio の音量（GAIN）で 45% にする */
 var GAIN=.45,ctx=null,gn=null;
