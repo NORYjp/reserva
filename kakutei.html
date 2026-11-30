@@ -108,6 +108,7 @@ function show(j){
     '<div class="prw"><input id="pr" class="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例 4610 または 4610〜4750" value="' + esc(j.price) + '">' +
     '<button type="button" id="wv" class="wave" aria-label="〜を入れる">〜</button></div><div id="pv" class="pv"></div>' +
     '<label>施術時間（分）<input id="du" class="inp" type="number" inputmode="numeric" step="10" value="' + esc(j.dur) + '"></label><div id="dv" class="pv"></div>' + // 料金の範囲 10/13：施術時間もお客様に出る形を下に（Nory 10/13「アプロックスとか使おうよ」）
+    (j.dep && j.dep.line ? '<div class="box ' + (DEPYES(j) ? 'red' : 'gray') + '">仕組みの判定：' + esc(j.dep.line.replace(/。確定を押すと.*$/, '').replace(/。前金なしで確定するなら.*$/, '')) + '</div>' : '') + // 【11/30 Nory】判定を見せる
     '<label class="chk"><input id="nw" type="checkbox">新規のお客様（題名の先頭に S. をつける・前金をお願いする）</label><div class="pv">チェックなし＝前金なしで確定します</div>' +
     '<label>カレンダーの題名<input id="ti" class="inp" type="text" value="' + esc(j.title) + '"></label>' +
     (j.kind === 'cambio' ? '<label class="chk"><input id="dl" type="checkbox" checked>今の予約（' + esc(j.cur) + '）のカレンダーの予定を消す</label>' : '') +
@@ -118,6 +119,7 @@ function show(j){
         '<small>確定DM・確定メール・前日メールは、リンクの番号の連絡先に届きます。' + (j.idWarn.owner ? 'この番号は Nory本人なので、メールが合わないと止まります。' : 'メールが合わないと止まります。') + '</small></span></label>' : '') +
     '<button id="go" class="go">この内容で確定する</button><div id="msg"></div>';
   $('app').innerHTML = h;
+  JD = j; ASKED = false; // 【11/30 Nory】
   LANG = j.lang || ''; // 料金の範囲 10/13：お客様の言語（Apps Script v70 から。無い時は3つの言語を並べる）
   $('pr').oninput = prView; prView(); // 料金の範囲 10/13
   $('du').oninput = duView; duView(); // 料金の範囲 10/13：施術時間の下見
@@ -160,7 +162,26 @@ function duView(){
   e.className = 'pv';
   e.textContent = 'お客様に出る形：' + (LANG ? durTxt(m, LANG) : durTxt(m, 'es') + '（英語 ' + durTxt(m, 'en') + '・日本語 ' + durTxt(m, 'ja') + '）') + (m !== v ? '　※' + m + '分にそろえます' : '');
 }
+// 【11/30 Nory】仕組みが「前金あり（新規など）」と判定したのに、新規のチェックなしで確定する時は1回止める
+let JD = null, ASKED = false;
+function DEPYES(j){ return !!(j && j.dep && /^(前金：あり|前金のお支払い待ち|先払いの仮押さえ中|前金待ち)/.test(j.dep.line || '')); }
+function depHead(line){ // 【11/30 レビュー】理由ごとに正しい見出し
+  const short = line.replace(/。(確定を押すと|入金で|前金なしで確定するなら).*$/, '');
+  if (/^前金：あり/.test(line)) {
+    const why = short.replace(/^前金：あり\s*[\d,]+ペソ（/, '').replace(/）$/, '');
+    return /新規/.test(why) ? 'この方は、仕組みでは「新規」と判定されています（' + why + '）。' : 'この方は、仕組みでは「前金が要る方」と判定されています（' + why + '）。';
+  }
+  return 'この方は、いま前金の手続きの途中です（' + short + '）。';
+}
+function askStop(){
+  $('msg').innerHTML = '<div class="warn"><b>' + esc(depHead(JD.dep.line)) + '</b><br>前金なしで確定しますか？</div>' +
+    '<button id="yesNoDep" class="go">前金なしで確定する</button>' +
+    '<button id="backNew" class="go" style="background:#fff;color:#8a3b1e;border:2px solid #8a3b1e;margin-top:8px">戻る（新規にチェックして前金をお願いする）</button>';
+  $('yesNoDep').onclick = function(){ ASKED = true; $('msg').innerHTML = ''; confirmIt(); };
+  $('backNew').onclick = function(){ const n = $('nw'); if (!n.checked) { n.checked = true; n.onchange(); } $('msg').innerHTML = ''; $('go').scrollIntoView({ block: 'center' }); };
+}
 function confirmIt(){
+  if (!$('nw').checked && DEPYES(JD) && !ASKED) { askStop(); return; }
   const b = $('go'), tm = $('tm') ? $('tm').value : '';
   if (!prIn($('pr').value).ok) { $('msg').innerHTML = '<div class="ng">⚠️ 料金の書き方が読めません。「4610」か「4610〜4750」の形で入れてください</div>'; return; } // 料金の範囲 10/13
   if ($('tm') && !/^\d\d:\d\d$/.test(tm)) { $('msg').innerHTML = '<div class="ng">⚠️ 開始時間を入れてください</div>'; return; }
