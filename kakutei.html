@@ -108,8 +108,7 @@ function show(j){
     '<div class="prw"><input id="pr" class="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例 4610 または 4610〜4750" value="' + esc(j.price) + '">' +
     '<button type="button" id="wv" class="wave" aria-label="〜を入れる">〜</button></div><div id="pv" class="pv"></div>' +
     '<label>施術時間（分）<input id="du" class="inp" type="number" inputmode="numeric" step="10" value="' + esc(j.dur) + '"></label><div id="dv" class="pv"></div>' + // 料金の範囲 10/13：施術時間もお客様に出る形を下に（Nory 10/13「アプロックスとか使おうよ」）
-    '<label class="chk"><input id="nw" type="checkbox">新規のお客様（題名の先頭に S. をつける）</label>' +
-    '<label class="chk"><input id="nd" type="checkbox">前金をお願いしない（前金なしで確定する・リピーターなど）</label>' + // 【11/30 Nory】Carla Bang様の件：前金なしで確定できなかった
+    '<label class="chk"><input id="nw" type="checkbox">新規のお客様（題名の先頭に S. をつける・前金をお願いする）</label><div class="pv">チェックなし＝前金なしで確定します</div>' +
     '<label>カレンダーの題名<input id="ti" class="inp" type="text" value="' + esc(j.title) + '"></label>' +
     (j.kind === 'cambio' ? '<label class="chk"><input id="dl" type="checkbox" checked>今の予約（' + esc(j.cur) + '）のカレンダーの予定を消す</label>' : '') +
     (j.idWarn && j.kind !== 'cambio' ? // 本人番号 10/7：送り方を選ぶ（はじめは Googleの道）
@@ -168,7 +167,7 @@ function confirmIt(){
   b.disabled = true; b.textContent = '確定中…'; $('msg').innerHTML = '';
   fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action: 'confirm', r: R, o: Number(O), k: K, price: $('pr').value, dur: $('du').value, title: $('ti').value, time: tm, delOld: !!($('dl') && $('dl').checked),
-      via: (document.querySelector('input[name="via"]:checked') || {}).value || '', depAct: ($('nd') && $('nd').checked) ? 'nodep' : '' }) }) // 本人番号 10/7
+      via: (document.querySelector('input[name="via"]:checked') || {}).value || '', depAct: $('nw').checked ? '' : 'nodep' /* 【11/30 Nory】新規のチェックを付けない人は前金を取らない */ }) }) // 本人番号 10/7
     .then(x => x.json())
     .then(x => {
       if (x && x.ok) {
