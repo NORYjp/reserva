@@ -92,6 +92,7 @@ function show(j){
       'メール：' + (j.mail ? esc(j.mail) : 'なし') + '<br>' +
       (j.gmail ? '確定すると、お客様に確定メールが届きます。' : '確定しても、お客様には自動で何も届きません。WhatsAppで連絡してください。') + '</div>';
   }
+  if (j.done && j.mv) { showMove(j, h); return; } // 【確定後も時間を変える 12/10】
   if (j.done) { $('app').innerHTML = h + '<div class="box red">この予約はもう確定しています（' + esc(j.done) + '）' + (j.via === 'google' ? '・Googleの道' : '') + '</div>'; return; }
   // 本人番号 10/7：リンクの番号と予約した人が違う可能性
   if (j.idWarn) {
@@ -240,6 +241,68 @@ function confirmIt(){
 
 if (!/^R[0-9A-Za-z]+$/.test(R) || !K || !/^\d$/.test(O)) fail('リンクが正しくありません');
 else load(1);
+
+// 【確定後も時間を変える 12/10】確定ずみの予約を別の日時へ（Apps Script が mv を返す時だけ出る。古い Apps Script の間は今と同じ見え方）
+let MVACK = '', MVND = '', MVNT = '';
+function showMove(j, h){
+  const m = j.mv;
+  h += '<div class="box gray">この予約は確定しています（' + esc(j.done) + '）' + (j.via === 'google' ? '・Googleの道' : '') + '</div>';
+  if (!m.can) { $('app').innerHTML = h + '<div class="box red">' + esc(m.why || '時間を変えられません') + '</div>'; return; }
+  h += '<div class="card"><div style="font-size:13px;color:#666">今の予約（お店のカレンダー）</div><div class="dt">' + esc(jaDT(m.date, m.time)) + '〜' + esc(m.end) + '</div>' +
+    '<div style="font-size:13px;color:#666">' + esc(m.dep) + '</div></div>' +
+    '<div class="box gray"><b>確定ずみの予約の時間を変える</b>' +
+    '<label>新しい日付<input id="md" class="inp" type="date" min="' + esc(m.min) + '" max="' + esc(m.max) + '" value="' + esc(m.date) + '"></label>' +
+    '<label>新しい開始時間<input id="mt" class="inp" type="time" step="300" value="' + esc(m.time) + '"></label>' +
+    '<div class="pv">施術時間は今のまま（' + durJa(m.dur) + '）</div>' +
+    '<button type="button" id="mk" class="sub">お客様に届く文を見る</button></div><div id="mp"></div><div id="msg"></div>';
+  $('app').innerHTML = h;
+  $('mk').onclick = mvLook;
+  $('md').oninput = $('mt').oninput = function(){ $('mp').innerHTML = ''; $('msg').innerHTML = ''; MVACK = ''; };
+}
+function mvLook(){
+  const nd = $('md').value, nt = $('mt').value, p = $('mp');
+  $('msg').innerHTML = ''; MVACK = '';
+  if (!/^\d{4}-\d\d-\d\d$/.test(nd) || !/^\d\d:\d\d$/.test(nt)) { p.innerHTML = '<div class="ng">⚠️ 新しい日付と開始時間を入れてください</div>'; return; }
+  p.innerHTML = '<div class="pv">確かめています…</div>';
+  fetch(API + '?action=cinfo&r=' + encodeURIComponent(R) + '&o=' + O + '&k=' + encodeURIComponent(K) + '&mv=1&nd=' + encodeURIComponent(nd) + '&nt=' + encodeURIComponent(nt) + '&t=' + Date.now(), { cache: 'no-store' })
+    .then(x => x.json())
+    .then(j => {
+      const c = j && j.mvChk;
+      if (!c) { p.innerHTML = '<div class="ng">⚠️ 確かめられませんでした（' + esc((j && (j.err || (j.mv && j.mv.why))) || '返事なし') + '）</div>'; return; }
+      if (!c.ok) { p.innerHTML = '<div class="ng">⚠️ ' + esc(c.err) + '</div>'; return; }
+      const f = c.from.split(' '), t = c.to.split(' ');
+      let s = '<div class="warn"><b>' + esc(jaDT(f[0], f[1])) + ' → ' + esc(jaDT(t[0], t[1])) + '〜' + esc(c.end) + '</b><br>' + esc(c.dep) + '</div>';
+      if (c.cust && c.cust.how === 'mail') s += '<div class="box blue">お客様に届くメール（' + esc(c.cust.name || '') + '）：' + esc(c.cust.to || 'なし') + '<br>件名：' + esc(c.cust.sub) + '</div>' +
+        '<iframe id="mf" sandbox="" title="お客様に届くメール" style="width:100%;height:560px;border:1px solid #ccc;border-radius:8px;background:#fff"></iframe>';
+      else s += '<div class="box blue">' + ((c.cust && c.cust.lines) || []).map(esc).join('<br>') + '</div>';
+      s += '<button id="mg" class="go">この時間に変えて送る</button>';
+      p.innerHTML = s;
+      if (c.cust && c.cust.how === 'mail') $('mf').srcdoc = c.cust.html;
+      MVACK = c.ack; MVND = nd; MVNT = nt;
+      $('mg').onclick = mvGo;
+    })
+    .catch(() => { p.innerHTML = '<div class="ng">⚠️ 通信が切れました。もう一度押してください</div>'; });
+}
+function mvGo(){
+  if (!MVACK || $('md').value !== MVND || $('mt').value !== MVNT) { $('msg').innerHTML = '<div class="ng">⚠️ 日時が変わりました。もう一度「お客様に届く文を見る」を押してください</div>'; return; }
+  const b = $('mg'); b.disabled = true; b.textContent = '変えています…'; $('msg').innerHTML = '';
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'confirm', mv: 1, r: R, o: Number(O), k: K, nd: MVND, nt: MVNT, ack: MVACK }) })
+    .then(x => x.json())
+    .then(x => {
+      if (x && x.ok) { b.style.display = 'none'; $('mk').disabled = true; $('msg').innerHTML = '<div class="ok">' + esc(x.msg || '✅ 変えました') + '</div>'; MVACK = ''; }
+      else { b.disabled = false; b.textContent = 'この時間に変えて送る'; $('msg').innerHTML = '<div class="ng">⚠️ ' + esc((x && x.err) || '変えられませんでした') + '</div>'; }
+    })
+    .catch(() => { // 通信が切れた：押し直させない。今の予約を読み直して、変わったかを出す
+      b.style.display = 'none'; MVACK = '';
+      $('msg').innerHTML = '<div class="ng">⚠️ 通信が切れました。変わったかを読み直しています…（押し直さないでください）</div>';
+      fetch(API + '?action=cinfo&r=' + encodeURIComponent(R) + '&o=' + O + '&k=' + encodeURIComponent(K) + '&t=' + Date.now(), { cache: 'no-store' })
+        .then(x => x.json())
+        .then(j => { const m = j && j.mv; if (!m || !m.date) throw 0; const moved = m.date === MVND && m.time === MVNT;
+          $('msg').innerHTML = '<div class="' + (moved ? 'ok' : 'ng') + '">' + (moved ? '✅ 変わっていました：今の予約は ' : '⚠️ 変わっていません：今の予約は ') + esc(jaDT(m.date, m.time)) + '〜' + esc(m.end) + '。' + (moved ? '' : '<a href="' + esc(location.href) + '">ページを開き直して</a>もう一度どうぞ。') + '</div>'; })
+        .catch(() => { $('msg').innerHTML = '<div class="ng">⚠️ 通信が切れました。変わったか分からないので、押し直す前に<a href="' + esc(location.href) + '">このページを開き直して</a>「今の予約」の時間を見てください。</div>'; });
+    });
+}
 
 // 読み込み：12秒で止まったら自動でやり直す（最大4回）
 function load(n){
