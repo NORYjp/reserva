@@ -59,6 +59,8 @@ a{color:inherit}
 .wave{flex:none;width:64px;border:2px solid #5a3d2b;border-radius:8px;background:#f7ebdd;font:inherit;font-size:22px;color:#3a2a20;cursor:pointer}
 .pv{font-size:13px;color:#7a6555;margin-top:4px;min-height:1.2em}
 .pv.bad{color:#9c2b23}
+/* 【時間を変える 12/10】 */
+.sub{display:block;width:100%;margin-top:10px;padding:10px;border:2px solid #5a3d2b;border-radius:8px;background:#f7ebdd;color:#3a2a20;font:inherit;font-size:16px;cursor:pointer}
 </style>
 </head><body><div class="w">
 <div class="hd"><img class="logo" src="logo_round.png" alt=""><div><small>THE HOME HAIR · RESERVA</small><h1>予約の確定</h1></div></div>
@@ -97,13 +99,21 @@ function show(j){
     h += '<div class="warn"><b>' + esc(j.idWarn.head) + '</b><br>' + (j.idWarn.why || []).map(esc).join('<br>') +
       '<br>メール：' + (j.mail ? esc(j.mail) : 'なし') + '／WhatsApp：' + (wa ? '<a href="https://wa.me/' + wa + '">' + esc(j.tel) + '</a>' : 'なし') + '</div>';
   }
-  if (j.busy && j.busy.length) {
+  const BUSY = !!(j.busy && j.busy.length); // 【時間を変える 12/10】
+  if (BUSY && !j.alt) {
     $('app').innerHTML = h + '<div class="box red">⚠️ この時間はもう予約があります。確定できません。<br>' + j.busy.map(esc).join('<br>') + '</div>'; return;
   }
+  if (BUSY) h += '<div class="box red">⚠️ お客様の希望の時間はもう予約があります。<br>' + j.busy.map(esc).join('<br>') + '<br>確定するなら、下の「確定する時間を変える」で別の時間を選んでください。</div>'; // 【時間を変える 12/10】
   if (j.any) {
     h += '<div class="box gray">この日の予定：' + (j.day.length ? '<br>' + j.day.map(esc).join('<br>') : 'なし') + '</div>' +
       '<label>開始時間<input id="tm" class="inp" type="time" step="1800"></label>';
   }
+  if (j.alt) h += '<label class="chk"><input id="ac" type="checkbox"' + (BUSY ? ' checked disabled' : '') + '>確定する時間を変える（お客様の希望とちがう時間で確定する）</label>' + // 【時間を変える 12/10】
+    '<div id="ab" class="box gray" style="display:none">' +
+    '<label>日付<input id="ad" class="inp" type="date" min="' + esc(j.altMin || '') + '" max="' + esc(j.altMax || '') + '" value="' + esc(j.date) + '"></label>' +
+    '<label>開始時間<input id="at" class="inp" type="time" step="300" value="' + esc(j.any ? '' : j.time) + '"></label>' +
+    '<button type="button" id="ak" class="sub">この時間が空いているか確かめる</button><div id="av" class="pv"></div>' +
+    '<div class="pv">前金の案内・確定メール・カレンダー・前日のお知らせは、全部この時間になります。確定を押した時に、仕組みがもう一度、空き・閉店・前後の予約を確かめます（合わなければ確定しません）。</div></div>';
   h += '<label for="pr">料金（ペソ）・幅は「4610〜4750」の形でも可</label>' + // 料金の範囲 10/13：数字だけの欄 → 文字の欄＋「〜」ボタン＋下見
     '<div class="prw"><input id="pr" class="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例 4610 または 4610〜4750" value="' + esc(j.price) + '">' +
     '<button type="button" id="wv" class="wave" aria-label="〜を入れる">〜</button></div><div id="pv" class="pv"></div>' +
@@ -126,6 +136,7 @@ function show(j){
   $('wv').onclick = function(){ const p = $('pr'), v = p.value.replace(/\s*〜\s*$/, ''); p.value = v + '〜'; p.focus(); prView(); };
   $('nw').onchange = function(){ const t = $('ti'); t.value = t.value.replace(/^S\./, ''); if (this.checked) t.value = 'S.' + t.value; };
   $('go').onclick = confirmIt;
+  if ($('ac')) { const tg = function(){ const on = $('ac').checked; $('ab').style.display = on ? 'block' : 'none'; if ($('tm')) $('tm').parentNode.style.display = on ? 'none' : ''; ALT_ASKED = false; }; $('ac').onchange = tg; tg(); $('ak').onclick = altCheck; $('ad').onchange = $('at').oninput = function(){ $('av').textContent = ''; ALT_ASKED = false; }; } // 【時間を変える 12/10】
 }
 
 // 料金の範囲 10/13：Apps Script の priceIn_ と同じ読み方（ここは下見と入れ間違いの注意だけ。決めるのは Apps Script）
@@ -163,7 +174,25 @@ function duView(){
   e.textContent = 'お客様に出る形：' + (LANG ? durTxt(m, LANG) : durTxt(m, 'es') + '（英語 ' + durTxt(m, 'en') + '・日本語 ' + durTxt(m, 'ja') + '）') + (m !== v ? '　※' + m + '分にそろえます' : '');
 }
 // 【11/30 Nory】仕組みが「前金あり（新規など）」と判定したのに、新規のチェックなしで確定する時は1回止める
-let JD = null, ASKED = false;
+let JD = null, ASKED = false, ALT_ASKED = false; // 【時間を変える 12/10】ALT_ASKED＝時間を変える確かめを済ませた
+function jaDT(d, t){ const p = String(d).split('-'), w = ['日','月','火','水','木','金','土'][new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()]; return (+p[1]) + '/' + (+p[2]) + '（' + w + '）' + (t ? ' ' + t : ''); }
+function askAlt(ad, at){ // 【時間を変える 12/10】押す前に1回だけ「希望 → 確定する時間」を見せる
+  const was = jaDT(JD.date, JD.any ? '' : JD.time) + (JD.any ? ' 時間おまかせ' : '');
+  $('msg').innerHTML = '<div class="warn"><b>お客様の希望：' + esc(was) + '<br>確定する時間：' + esc(jaDT(ad, at)) + '</b><br>前金の案内・確定メール・カレンダー・前日のお知らせは、全部この時間になります。お客様には、この時間のメールが届きます（ちがう時間になることを、お客様に伝えてあるか確かめてください）。</div>' +
+    '<button id="yesAlt" class="go">この時間で確定する</button>' +
+    '<button id="backAlt" class="go" style="background:#fff;color:#8a3b1e;border:2px solid #8a3b1e;margin-top:8px">戻る</button>';
+  $('yesAlt').onclick = function(){ ALT_ASKED = true; $('msg').innerHTML = ''; confirmIt(); };
+  $('backAlt').onclick = function(){ $('msg').innerHTML = ''; };
+}
+function altCheck(){ // 【時間を変える 12/10】読むだけ（cinfo・k が合う時だけ）。決めるのは確定の時の Apps Script
+  const ad = $('ad').value, at = $('at').value, v = $('av');
+  if (!/^\d{4}-\d\d-\d\d$/.test(ad) || !/^\d\d:\d\d$/.test(at)) { v.className = 'pv bad'; v.textContent = '⚠️ 日付と開始時間を入れてください'; return; }
+  v.className = 'pv'; v.textContent = '確かめています…';
+  fetch(API + '?action=cinfo&r=' + encodeURIComponent(R) + '&o=' + O + '&k=' + encodeURIComponent(K) + '&nd=' + encodeURIComponent(ad) + '&nt=' + encodeURIComponent(at) + '&du=' + encodeURIComponent($('du').value) + '&t=' + Date.now(), { cache: 'no-store' })
+    .then(x => x.json())
+    .then(j => { const c = j && j.altChk; if (!c) { v.className = 'pv bad'; v.textContent = '⚠️ 確かめられませんでした（' + ((j && j.err) || '返事なし') + '）'; return; } v.className = 'pv' + (c.ok ? '' : ' bad'); v.textContent = c.ok ? '🟢 ' + c.line : '⚠️ ' + c.err; })
+    .catch(() => { v.className = 'pv bad'; v.textContent = '⚠️ 通信が切れました。もう一度押してください'; });
+}
 function DEPYES(j){ return !!(j && j.dep && /^(前金：あり|前金のお支払い待ち|先払いの仮押さえ中|前金待ち)/.test(j.dep.line || '')); }
 function depHead(line){ // 【11/30 レビュー】理由ごとに正しい見出し
   const short = line.replace(/。(確定を押すと|入金で|前金なしで確定するなら).*$/, '');
@@ -182,12 +211,15 @@ function askStop(){
 }
 function confirmIt(){
   if (!$('nw').checked && DEPYES(JD) && !ASKED) { askStop(); return; }
-  const b = $('go'), tm = $('tm') ? $('tm').value : '';
+  const AON = !!($('ac') && $('ac').checked), ad = AON ? $('ad').value : '', at = AON ? $('at').value : ''; // 【時間を変える 12/10】
+  if (AON && (!/^\d{4}-\d\d-\d\d$/.test(ad) || !/^\d\d:\d\d$/.test(at))) { $('msg').innerHTML = '<div class="ng">⚠️ 変える日付と開始時間を入れてください</div>'; return; }
+  if (AON && !(ad === JD.date && at === JD.time) && !ALT_ASKED) { askAlt(ad, at); return; }
+  const b = $('go'), tm = AON ? at : ($('tm') ? $('tm').value : '');
   if (!prIn($('pr').value).ok) { $('msg').innerHTML = '<div class="ng">⚠️ 料金の書き方が読めません。「4610」か「4610〜4750」の形で入れてください</div>'; return; } // 料金の範囲 10/13
   if ($('tm') && !/^\d\d:\d\d$/.test(tm)) { $('msg').innerHTML = '<div class="ng">⚠️ 開始時間を入れてください</div>'; return; }
   b.disabled = true; b.textContent = '確定中…'; $('msg').innerHTML = '';
   fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'confirm', r: R, o: Number(O), k: K, price: $('pr').value, dur: $('du').value, title: $('ti').value, time: tm, delOld: !!($('dl') && $('dl').checked),
+    body: JSON.stringify({ action: 'confirm', r: R, o: Number(O), k: K, nd: AON ? ad : '', nt: AON ? at : '', /* 【時間を変える 12/10】 */ price: $('pr').value, dur: $('du').value, title: $('ti').value, time: tm, delOld: !!($('dl') && $('dl').checked),
       via: (document.querySelector('input[name="via"]:checked') || {}).value || '', depAct: $('nw').checked ? '' : 'nodep' /* 【11/30 Nory】新規のチェックを付けない人は前金を取らない */ }) }) // 本人番号 10/7
     .then(x => x.json())
     .then(x => {
