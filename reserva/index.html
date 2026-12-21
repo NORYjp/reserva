@@ -2050,11 +2050,23 @@ document.querySelectorAll('#picBox .pslot').forEach(el=>{const k=el.dataset.k,in
   picShrink(f).then(p=>{picClear(k,el);PICS[k]=p;el.querySelector('img').src=p.url;el.classList.add('has');}).catch(e=>{er.textContent=T(e==='small'?'picSmall':'picErr');er.hidden=false;}).then(()=>{el.classList.remove('wait');PIC_BUSY=Math.max(0,PIC_BUSY-1);upd();});});
  el.querySelector('.px').addEventListener('click',()=>{picClear(k,el);er.hidden=true;upd();});});
 // 送る：写真がある時だけ pics を足す。550万文字をこえたら写真を外す。返事が too_big なら写真なしで送り直す
-function sendR(o){let p=picsOn()&&!evAsk()?picsPayload():null,drop=false;let s=JSON.stringify(p?Object.assign({},o,{pics:p}):o);if(p&&s.length>5500000){p=null;drop=true;s=JSON.stringify(o);}
- const post=bd=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:bd}).then(x=>x.json());
- if(p)document.getElementById('go').textContent=T('picSending');
+function sendR(o){ /* 【12/21 Nory「二度と起きないように」】送信が途中で切れても自動で送り直す。同じ申し込みの印 rid を付けて、仕組みは同じ印を2回目から受け付けずに1回目の返事を返す（二重にならない） */
+ o=Object.assign({rid:(Date.now().toString(36)+Math.random().toString(36).slice(2,12)).replace(/[^a-z0-9]/g,'').slice(0,24)},o);
+ let p=picsOn()&&!evAsk()?picsPayload():null,drop=false;let s=JSON.stringify(p?Object.assign({},o,{pics:p}):o);if(p&&s.length>5500000){p=null;drop=true;s=JSON.stringify(o);}
+ const g=document.getElementById('go');
+ const post=(bd,ms)=>{const ac=(typeof AbortController!=='undefined')?new AbortController():null;const tm=ac?setTimeout(()=>{try{ac.abort();}catch(e){}},ms):0;
+  return fetch(API,Object.assign({method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:bd},ac?{signal:ac.signal}:{})).then(x=>x.text()).then(t=>{clearTimeout(tm);let j=null;try{j=JSON.parse(t);}catch(e){}if(!j||typeof j!=='object')throw 'bad';if(j.err==='rid_busy')throw 'busy';return j;},e=>{clearTimeout(tm);throw e;});};
+ const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
+ const say=k=>{try{if(g)g.textContent=T(k);}catch(e){}};
+ // 写真ありは2回（2分まで待つ）→だめなら写真を外して3回。写真なしは3回。返事（JSON）が来た時は送り直さない
+ const tries=[];if(p){tries.push({b:s,ms:120000,ph:1},{b:s,ms:120000,ph:1,w:3000});}
+ const sNo=JSON.stringify(o);[0,3000,6000].forEach((w,i)=>tries.push({b:sNo,ms:45000,ph:0,w:(p&&i===0)?1500:w}));
+ if(p)say('picSending');
+ let i=0;const run=()=>{const t=tries[i];return (t.w?wait(t.w):Promise.resolve()).then(()=>post(t.b,t.ms)).then(r=>{if(!t.ph&&p){drop=true;}return r;},e=>{i++;if(i>=tries.length)throw e;say('sendRetry');return run();});};
  const mark=r=>{if(drop&&r&&typeof r==='object'){r.pics=0;r.picDrop=true;}return r;};
- return post(s).then(r=>(p&&r&&r.err==='too_big')?(drop=true,post(JSON.stringify(o))):r).then(mark);} // 写真を外して送った時は最後の画面に picRetry
+ return run().then(r=>(p&&!drop&&r&&r.err==='too_big')?(drop=true,post(sNo,45000)):r).then(mark);}
+Object.assign(TX,{sendRetry:{es:'Reintentando el envío… no cierre esta página.',en:'Retrying… please do not close this page.',ja:'送り直しています…このページを閉じないでください。'}});
+// 写真を外して送った時は最後の画面に picRetry
 if(PHOTO_UPLOAD&&!CAMBIO){const gmT=setTimeout(()=>{if(!PICS_ST){PICS_ST=2;try{upd();}catch(e){}}},10000);fetch(API+'?action=gmode').then(x=>x.json()).then(j=>{clearTimeout(gmT);PICS_SRV=!!(j&&j.pics);PICS_ST=1;upd();}).catch(()=>{clearTimeout(gmT);PICS_ST=2;try{upd();}catch(e){}});} /* 【11/13】10秒返事がない・読めない時も止めて理由の1行。あとから返事が来たらその時に直る */
 // カットだけの人：来店時に写真を持ってきてもらう
 // 【10/8 Nory】カットだけの時の「写真をお持ちください」は出さない（カットには必要ない）
