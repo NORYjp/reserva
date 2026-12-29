@@ -1995,16 +1995,19 @@ const LEN_PRICE={
  full:{on:true,p:{S:1400,M:1600,L:1800,LL:2000}},   // 全体カラー（男女同じ・決定）
  root:{on:true,p:{S:1400,M:1600,L:1800,LL:1800}},   // リタッチ（ブリーチなし）（案）
  treat:{on:true,p:{S:1000,M:1300,L:1700,LL:2000}},  // トリートメント（12/29 Nory）
+ perm:{on:true,p:{S:1500,M:1700,L:1900,LL:2100}},  // パーマ（12/29 Nory・男女同じ。カットに足す料金）
  big:{on:true,p:{S:3500,M:3800,L:4200,LL:4500}}     // 縮毛矯正（全体）・ハイライト・ダブルカラー（案）
 };
 const TREAT_MEN_S=800; // 男性のショートのトリートメント（12/29 Nory。カットと一緒でも、だけでも）。男性のボブ以上は上の表と同じ。treat が on の時だけ
+// 【眉カット 12/29 Nory】★設定：女性 200・男性 100。Apps Script の BROW_PRICE と同じにする
+const BROW_PRICE={dama:200,caballero:100},genNone=()=>sel.menus.indexOf(0)<0&&sel.menus.indexOf(1)<0&&!sel.mm,browP=()=>isMen()?BROW_PRICE.caballero:BROW_PRICE.dama; // genNone：メンズ・レディースがまだ分からない
 // カットと一緒の値引き：false＝なし（12/29 Nory「なくす…それが一番シンプル」）。true にすると下の額と、トリートメントの値引き（S 200・ほか300）が戻る。men＝男性の全体カラー・リタッチ（ブリーチなし）
 const CUT_DISC_ON=false,CUT_DISC={full:200,rootSin:200,rootCon:200,mechas:200,doble:200,men:0};
-const lpKey=i=>i===3?({0:'full','1n':'root',2:'big',3:'big'})[ckey()]:i===5?(sel.stype===0?'big':undefined):i===6?'treat':undefined;
+const lpKey=i=>i===3?({0:'full','1n':'root',2:'big',3:'big'})[ckey()]:i===5?(sel.stype===0?'big':undefined):i===6?'treat':i===4?'perm':undefined;
 const lpOf=i=>{const k=sel.menus.indexOf(i)>=0&&lpKey(i);return k&&LEN_PRICE[k].on?LEN_PRICE[k].p:null;};
-const lpLen=()=>sel.hlen||sel.trlen||null,lpAsk=()=>[3,5].some(i=>lpOf(i)); // lpAsk：髪の長さで料金が決まるメニューがあるか（トリートメントは前からある聞き方のまま）
+const lpLen=()=>sel.hlen||sel.trlen||null,lpAsk=()=>[3,4,5].some(i=>lpOf(i)); // lpAsk：髪の長さで料金が決まるメニューがあるか（トリートメントは前からある聞き方のまま）
 const cNorm=s=>String(s||'').split(' + ').map(x=>x.trim()).sort().join(' + ');
-const cSame=()=>CAMBIO&&!!CUR&&cNorm(CUR.menu)===cNorm(menuText())&&!sel.trlen&&sel.menus.some(i=>i>=3&&i<=6); // 変更のページで、メニューが今の予約と同じ＝料金は今の予約のまま
+const cSame=()=>CAMBIO&&!!CUR&&cNorm(CUR.menu)===cNorm(menuText())&&!sel.trlen&&sel.menus.some(i=>(i>=3&&i<=6)||i===10); // 変更のページで、メニューが今の予約と同じ＝料金は今の予約のまま
 const TR_PRICE={S:1000,M:1600,L:1800,LL:1900};const trMen=()=>LEN_PRICE.treat.on&&isMen(),trP=()=>{const p=LEN_PRICE.treat.on?LEN_PRICE.treat.p:TR_PRICE;return trMen()?Object.assign({},p,{S:TREAT_MEN_S}):p;},trD=()=>CUT_DISC_ON?(trMen()?Object.assign({},TR_DISC_CUT,{S:0}):TR_DISC_CUT):{S:0,M:0,L:0,LL:0}; // 【Nory 10/21 A案】トリートメントだけの料金。男性・女性とも同じ表
 // カット（メンズカット・レディースカット）と一緒なら、トリートメントから S は −$200、M・L・LL は −$300（Nory 10/21 A案：S 800／M 1,300／L 1,500／LL 1,600）。長さを選んだ時だけ引く。変える時はこの表だけ
 const TR_DISC_CUT={S:200,M:300,L:300,LL:300};
@@ -2019,7 +2022,7 @@ TR_LENS.forEach(k=>{const b=document.createElement('button');b.type='button';b.c
  b.onclick=()=>{sel.trlen=sel.trlen===k?null:k;sel.hlen=sel.trlen; /* 【11/13】髪の長さと同じ値 */trMark();upd();};trEl.appendChild(b);});
 function trMark(){[...trEl.children].forEach((x,i)=>{const on=TR_LENS[i]===sel.trlen;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false');});}
 function trPriceTxt(dd){const v=sel.trlen&&trP()[sel.trlen];if(v==null)return price(MENUS[6]);return Array.isArray(v)?rangeTxt(v[0]-dd,v[1]-dd):fromTxt(v-dd,true);} /* 【10/21 Nory】長さを選んでも「〜」は付けたまま（当日に長さ・量で確定） */
-function trUI(){{const e=mBtn[6].querySelector('span');if(e)e.textContent=fromTxt(trMen()?TREAT_MEN_S:yen(MENUS[6][2]),true);} /* 男性は 800〜 */const on=sel.menus.indexOf(6)>=0;document.getElementById('trBox').hidden=!on;if(!on)trOpen(false);const lo=trLenOn();document.getElementById('trLenW').hidden=!lo;if(!lo&&sel.trlen){sel.trlen=null;trMark();}if(lo&&!sel.trlen&&sel.hlen){sel.trlen=sel.hlen;trMark();} /* 【11/13】先に選んだ髪の長さをトリートメントにも */
+function trUI(){{const e=mBtn[10].querySelector('span');if(e)e.innerHTML=genNone()?BGS.map((x,q)=>x[0][LANG]+' <wbr>'+money(q?BROW_PRICE.dama:BROW_PRICE.caballero)).join('<br>'):money(browP());} /* 眉：男女が分かるまで2行 */{const e=mBtn[6].querySelector('span');if(e)e.textContent=fromTxt(trMen()?TREAT_MEN_S:yen(MENUS[6][2]),true);} /* 男性は 800〜 */const on=sel.menus.indexOf(6)>=0;document.getElementById('trBox').hidden=!on;if(!on)trOpen(false);const lo=trLenOn();document.getElementById('trLenW').hidden=!lo;if(!lo&&sel.trlen){sel.trlen=null;trMark();}if(lo&&!sel.trlen&&sel.hlen){sel.trlen=sel.hlen;trMark();} /* 【11/13】先に選んだ髪の長さをトリートメントにも */
  const pr=document.getElementById('trPr');pr.hidden=!(lo&&sel.trlen);if(lo&&sel.trlen){const d=discCutTreat(),c=trD()[sel.trlen];pr.innerHTML=MENUS[6][1][LANG]+' · '+sel.trlen+' '+TR_LN[sel.trlen][LANG]+(LANG==='ja'?'（':' (')+TR_LF[sel.trlen][LANG].toLowerCase()+(LANG==='ja'?'）':')')+'<b><small class="tre">'+T('trEst')+'</small>'+trPriceTxt(d)+'</b><small class="trn">'+T('trFinal')+'</small><em>'+(d?T('tkDiscT')+' −'+money(d):c?T('trWithCut')+' '+trPriceTxt(c):'')+'</em>';}}
 // 【11/13 Nory】髪の長さ（S・M・L・LL。トリートメントの長さと同じ区切り・同じ言葉）
 sel.hlen=null;
@@ -2028,7 +2031,7 @@ TR_LENS.forEach(k=>{const b=document.createElement('button');b.type='button';b.c
  b.onclick=()=>{sel.hlen=sel.hlen===k?null:k;hMark();upd();};hEl.appendChild(b);});
 function hMark(){[...hEl.children].forEach((x,i)=>{const on=TR_LENS[i]===sel.hlen;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false');});}
 function lenUI(){const rq=lenReq(),tr=trLenOn();document.getElementById('lenBox').hidden=!(rq&&!tr);document.getElementById('tnL').hidden=!(rq&&!tr&&!sel.hlen);document.getElementById('tnL2').hidden=!(rq&&tr&&!sel.trlen);hMark();hPrUI();}
-function hPrUI(){const k=lpLen(),pr=document.getElementById('hPr'),is=cSame()||!k?[]:[3,5].filter(i=>lpOf(i));pr.hidden=!is.length;const J=LANG==='ja',cut=sel.menus.indexOf(0)>=0||sel.menus.indexOf(1)>=0;
+function hPrUI(){const k=lpLen(),pr=document.getElementById('hPr'),is=cSame()||!k?[]:[3,4,5].filter(i=>lpOf(i));pr.hidden=!is.length;const J=LANG==='ja',cut=sel.menus.indexOf(0)>=0||sel.menus.indexOf(1)>=0;
  pr.innerHTML=is.map(i=>{const v=lpOf(i)[k],d=i===3?discNow():0,nm=i===3?CTYPES[sel.ctype][1][LANG]:MENUS[i][1][LANG];return nm+' · '+k+' '+TR_LN[k][LANG]+(J?'（':' (')+TR_LF[k][LANG].toLowerCase()+(J?'）':')')+'<b><small class="tre">'+T('trEst')+'</small>'+fromTxt(v-(cut?d:0),true)+'</b>'+(d&&cut?'<em>'+T('tkDisc')+' −'+money(d)+'</em>':'');}).join('')+(is.length?'<small class="trn">'+T('trFinal')+'</small>':'');
  document.getElementById('llN').hidden=!(k==='LL'&&!cSame()&&(is.length||(sel.menus.indexOf(6)>=0&&LEN_PRICE.treat.on)));} // 【長さごとの料金 12/29】
 function colorUI(){mmUI();straightUI();trUI();const on=sel.menus.indexOf(3)>=0;document.getElementById('colorBox').style.display=on?'block':'none';if(!on){sel.ctype=null;[...cEl.children].forEach(x=>x.classList.remove('on'));}bleachUI();}
@@ -2213,8 +2216,8 @@ function lock(){mBtn.forEach((x,i)=>{x.disabled=sel.menus.indexOf(i)<0&&!fitsWit
  const any=[...mBtn.filter((x,i)=>!(cbx&&i===2)&&!(BA.indexOf(i)>=0&&(washX()||(bMen()!==null&&bHid(i))))),...cEl.children,...bEl.children,...sEl.children].some(x=>x.disabled);document.getElementById('lockNote').style.display=any?'block':'none';}
 // 【10/6 Nory決定】パーマを選び、メンズカットもレディースカットも選んでいない時は送れない（予約の変更ページは今の動きのまま）
 // 【10/6 Nory】種類のあるメニュー（カラー：種類＋リタッチはブリーチあり/なし、縮毛矯正：部分）は、選ぶまで合計に入れず、日時・送るへ進めない。初期値は選ばない
-function pendingTypes(){const a=[];if(sel.menus.indexOf(3)>=0&&(sel.ctype===null||(sel.ctype===1&&sel.bleach===null)))a.push(3);if(sel.menus.indexOf(5)>=0&&sel.stype===null)a.push(5);if(needMM()&&sel.mm===null)a.push('mm');return a;}
-const pendTxt=()=>pendingTypes().map(i=>i==='mm'?T('mmQ'):MENUS[i][1][LANG]+(LANG==='ja'?'：':': ')+T('pickType')).join(LANG==='ja'?'／':' / ');
+function pendingTypes(){const a=[];if(sel.menus.indexOf(3)>=0&&(sel.ctype===null||(sel.ctype===1&&sel.bleach===null)))a.push(3);if(sel.menus.indexOf(5)>=0&&sel.stype===null)a.push(5);if(needMM()&&sel.mm===null){a.push('mm');if(sel.menus.indexOf(10)>=0)a.push(10);} /* 【眉カット 12/29】男女で料金がちがうので、選ぶまで合計に入れない */return a;}
+const pendTxt=()=>pendingTypes().filter(i=>i!==10).map(i=>i==='mm'?T('mmQ'):MENUS[i][1][LANG]+(LANG==='ja'?'：':': ')+T('pickType')).join(LANG==='ja'?'／':' / ');
 function permOnly(){return !CAMBIO&&sel.menus.indexOf(4)>=0&&sel.menus.indexOf(0)<0&&sel.menus.indexOf(1)<0;}
 function upd(){trUI();stWarnUI();lenUI(); /* 【11/13】 */const dd=dur();if(dd!==lastDur){lastDur=dd;revalidate();}const ms=menuText();const o=sel.opts.filter(x=>x.date&&x.time);
  document.getElementById('photoNote').style.display=needPhoto()&&!CAMBIO?'block':'none';{const on=needPhoto()&&!CAMBIO;document.getElementById('photoH').hidden=!on;document.getElementById('photoBox2').hidden=!on;if(on)document.getElementById('photoNote2').textContent=document.getElementById('photoNote').textContent;} /* 【10/8 Nory】見出し＋送る前にも */ // 【下書き 10/4】変更のときはDMで写真のお願いを出さない
@@ -2461,12 +2464,12 @@ const STYPE_PRICE={0:[3500,5000],2:1000,3:1300}; /* 【縮毛 前髪と横 10/29
 const MEN_COLOR_FROM_K={0:1500,'1n':1400},MEN_CKEYS=[0,'1n'];const menFrom=k=>MEN_COLOR_FROM_K[k];
 function isMen(){return menCut()||(needMM()&&sel.mm==='caballero');}
 function menColor(){return sel.menus.indexOf(3)>=0&&isMen()&&MEN_CKEYS.indexOf(ckey())>=0;}
-function svcPrice(i){const lq=lpOf(i);if(lq&&i!==6){const v=lq[lpLen()||'S'];return {min:v,max:v,ap:true,range:false};} /* 【長さごとの料金 12/29】選ぶ前は一番下の「〜」 */if(i===6&&!sel.trlen&&trMen())return {min:TREAT_MEN_S,max:TREAT_MEN_S,ap:true,range:false};if(i===3&&menColor())return {min:menFrom(ckey()),max:menFrom(ckey()),ap:true,range:false};const m=MENUS[i];const r=i===3&&sel.ctype!==null?CTYPE_PRICE[ckey()]:(i===5&&sel.stype!==null?STYPE_PRICE[sel.stype]:null);
+function svcPrice(i){if(i===10)return {min:browP(),max:browP(),ap:false,range:false}; /* 【眉カット 12/29】 */const lq=lpOf(i);if(lq&&i!==6){const v=lq[lpLen()||'S'];return {min:v,max:v,ap:true,range:false};} /* 【長さごとの料金 12/29】選ぶ前は一番下の「〜」 */if(i===6&&!sel.trlen&&trMen())return {min:TREAT_MEN_S,max:TREAT_MEN_S,ap:true,range:false};if(i===3&&menColor())return {min:menFrom(ckey()),max:menFrom(ckey()),ap:true,range:false};const m=MENUS[i];const r=i===3&&sel.ctype!==null?CTYPE_PRICE[ckey()]:(i===5&&sel.stype!==null?STYPE_PRICE[sel.stype]:null);
  if(typeof r==='number'){const v=stBangs(r);return {min:v,max:v,ap:STYPE_BANGS_FROM,range:false};} /* 【縮毛 前髪だけ 10/29】 */if(r)return {min:r[0],max:r[1],ap:false,range:true};if(i===6&&trLenOn()&&sel.trlen&&trP()[sel.trlen]!=null){const q=trP()[sel.trlen];return Array.isArray(q)?{min:q[0],max:q[1],ap:false,range:true}:{min:q,max:q,ap:true,range:false};} /* 【10/21 Nory】トリートメントの長さ */const v=yen(m[2]);return {min:v,max:v,ap:!!m[3],range:false};}
 const num=v=>Number(v).toLocaleString('en-US');
 const rangeTxt=(a,b)=>LANG==='ja'?money(a)+'〜'+num(b):money(a)+'–'+num(b);
 function tkFmtR(a,b,ap){if(b<=a||ap)return tkFmt(a,ap); /* 「〜」のメニューがある時は上が決まらないので「最低〜」だけ */return (LANG!=='ja'&&ap?'<small>'+T('from')+'</small> ':'')+rangeTxt(a,b)+(LANG==='ja'&&ap?'<small>〜</small>':'');}
-function rowPrice(i){const p=svcPrice(i);if(cSame())return '';if((lpOf(i)&&i!==6)||(i===6&&!sel.trlen&&trMen()))return fromTxt(p.min,true);if(i===5&&sel.stype!==null&&typeof STYPE_PRICE[sel.stype]==='number')return fromTxt(p.min,p.ap); /* 【縮毛 前髪だけ 10/29】 */if(i===3&&menColor())return fromTxt(menFrom(ckey()),true);if(i===6&&trLenOn()&&sel.trlen&&trP()[sel.trlen]!=null)return p.range?rangeTxt(p.min,p.max):fromTxt(p.min,true); /* 【10/21 Nory】「〜」つき */return p.range?rangeTxt(p.min,p.max)+' '+T(i===3&&ckey()===3&&CUT_DISC_ON?'dblNote':(i===3&&(ckey()==='1n'||ckey()==='1b')?'rootNote':'lenNote')):price(MENUS[i]);}
+function rowPrice(i){const p=svcPrice(i);if(cSame())return '';if(i===10)return money(p.min);if((lpOf(i)&&i!==6)||(i===6&&!sel.trlen&&trMen()))return fromTxt(p.min,true);if(i===5&&sel.stype!==null&&typeof STYPE_PRICE[sel.stype]==='number')return fromTxt(p.min,p.ap); /* 【縮毛 前髪だけ 10/29】 */if(i===3&&menColor())return fromTxt(menFrom(ckey()),true);if(i===6&&trLenOn()&&sel.trlen&&trP()[sel.trlen]!=null)return p.range?rangeTxt(p.min,p.max):fromTxt(p.min,true); /* 【10/21 Nory】「〜」つき */return p.range?rangeTxt(p.min,p.max)+' '+T(i===3&&ckey()===3&&CUT_DISC_ON?'dblNote':(i===3&&(ckey()==='1n'||ckey()==='1b')?'rootNote':'lenNote')):price(MENUS[i]);}
 // 【10/6 Nory決定】カット（メンズ／レディース）＋カラーは −$300。今は「カラー全体」の時だけ（ほかの種類はNoryに確認中。決まったら番号を足す）
 const DISC_KEY={0:'full','1n':'rootSin','1b':'rootCon',2:'mechas',3:'doble'},discOf=k=>CUT_DISC_ON&&CUT_DISC[DISC_KEY[k]]||0,discMen=()=>CUT_DISC_ON?CUT_DISC.men:0;
 const discNow=()=>sel.menus.indexOf(3)<0?0:menColor()?discMen():discOf(ckey());const discCutColor=()=>(sel.menus.indexOf(0)>=0||sel.menus.indexOf(1)>=0)?discNow():0; // 【12/29 Nory】300→200。種類ごとの額は CUT_DISC
