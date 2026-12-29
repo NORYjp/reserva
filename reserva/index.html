@@ -2589,4 +2589,80 @@ sendR=function(o){
 
 </script>
 <script>/* 【12/29】ホームのメニューを押すと、そのメニューを選んだ状態で開く */
-(function(){try{var k=new URLSearchParams(location.search).get('set');var S={corteh:[0],cortem:[1],fleco:[2],color:[3],permh:[0,4],permm:[1,4],brush:[],alaciado:[5],trat:[6],cejas:[10]}[k];if(!S||CAMBIO)return;S.forEach(function(i){if(sel.menus.indexOf(i)<0&&mBtn[i])mBtn[i].click()});}catch(e){}})();</script></body></html>
+(function(){try{var k=new URLSearchParams(location.search).get('set');var S={corteh:[0],cortem:[1],fleco:[2],color:[3],permh:[0,4],permm:[1,4],brush:[],alaciado:[5],trat:[6],cejas:[10]}[k];if(!S||CAMBIO)return;S.forEach(function(i){if(sel.menus.indexOf(i)<0&&mBtn[i])mBtn[i].click()});}catch(e){}})();</script><style>/* 【待ち時間の虎 12/29】待っている間だけ出る。動きは transform と opacity だけ・1秒に1回ずつ（回りっぱなしの動きは無い） */
+.tora{text-align:center;color:#3a2a20;line-height:1.45;pointer-events:none;text-wrap:balance}
+.tora[hidden]{display:none}
+.tora .tr-p{position:relative;width:146px;height:112px;margin:0 auto;flex:none}
+.tora .tr-p img{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0}
+.tora .tr-p img.tr-ok{opacity:1}
+.tora .tr-h:not(.tr-ok)+.tr-d{visibility:hidden}
+.tora .tr-h{transform-origin:70% 70%}.tora .tr-d{transform-origin:9% 64%}
+.tora .tr-t{display:block;font-size:17px;font-weight:700;margin-top:6px}
+.tora .tr-n{display:block;font-size:15px;color:#6b5646}
+.tora .tr-n[hidden]{display:none}
+.tora .tr-n b{display:inline-block;min-width:1em;text-align:center;font:700 44px/1.1 Georgia,serif;color:#b4532a}
+.tora .tr-n i{font-style:normal}.tora .tr-a{font-weight:700}.tora .tr-u{font-family:Georgia,'Hiragino Mincho ProN','Yu Mincho',serif} /* 新しい文字の読み込みを増やさない書き方 */
+.tora .tr-s{display:block;font-size:14px;color:#6b5646}
+.tora.fx{position:fixed;z-index:45;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(290px,calc(100vw - 72px));padding:14px 14px 16px;background:#f7ebdd;border:2.5px solid #392920;border-radius:12px;box-shadow:0 6px 24px rgba(58,42,32,.35)}
+.tora.in{padding:26px 0 30px}
+.tora.ln{display:flex;align-items:center;gap:10px;text-align:left;margin:6px 0 8px;min-height:84px}
+.tora.ln .tr-p{width:94px;height:72px}
+.tora.ln .tr-x{min-width:0;flex:1}
+.tora.ln .tr-t{font-size:15px;margin:0}.tora.ln .tr-n{font-size:14px}.tora.ln .tr-n b{font-size:28px}.tora.ln .tr-s{font-size:13px}
+.tr-load #app .load{display:none}
+</style><script>/* 【待ち時間の虎 12/29・試し】上の script は1文字も変えていない。BUSY_OK・BZ_FAIL・EVS.busy・送るボタンの字を「見る」だけ。通信も送信もしない。ここが止まっても今までどおり動く */
+(function(){try{
+const CALM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const TORA=cls=>{ /* 虎を1つ作る。show({t:題,s:小さい文,late:のびた時の文,est:ふつうの秒数,n:数字の前,u:数字の後}) ／ hide() */
+ const el=document.createElement('div');el.className='tora '+cls;el.hidden=true;el.setAttribute('role','status');
+ el.innerHTML='<div class="tr-p" aria-hidden="true"><img class="tr-h" alt=""><img class="tr-d" alt=""></div><div class="tr-x"><span class="tr-t"></span><span class="tr-n" aria-hidden="true"><i class="tr-a"></i> <b></b> <i class="tr-u"></i></span><span class="tr-s"></span></div>';
+ const q=c=>el.querySelector(c),H=q('.tr-h'),D=q('.tr-d'),N=q('.tr-n'),B=N.querySelector('b'),I=N.querySelectorAll('i');
+ let o=null,t0=0,tm=0,im=0,last='',ani=[];
+ const set=(e,v)=>{if(e.textContent!==v)e.textContent=v;};
+ const pics=()=>[[H,'/tora_head.webp'],[D,'/tora_drop.webp']].forEach(([i,u])=>{if(i.getAttribute('src'))return;i.onload=()=>i.classList.add('tr-ok');i.onerror=()=>{i.classList.remove('tr-ok');i.removeAttribute('src');};try{i.fetchPriority='low';}catch(e){}i.src=u;});
+ const near=()=>{const r=el.getBoundingClientRect();return r.height>0&&r.bottom>-300&&r.top<innerHeight+300;}; /* 画面の近くに来るまで絵は読まない */
+ const move=()=>{ani.forEach(a=>{try{a.cancel();}catch(e){}});ani=[];if(CALM||!H.animate||document.hidden)return;const r=el.getBoundingClientRect();if(!r.height||r.bottom<0||r.top>innerHeight)return;
+  ani=[H.animate([{transform:'none'},{transform:'translateY(-2px) rotate(-5deg) scale(1.03)',offset:.22},{transform:'translateY(2px) rotate(4deg)',offset:.65},{transform:'none'}],{duration:940,easing:'ease-in-out'}),
+  D.animate([{transform:'translate(20%,4%) scale(.3)',opacity:0},{transform:'none',opacity:1,offset:.2},{transform:'translate(-1%,4%)',opacity:1,offset:.45},{transform:'translate(-5%,30%)',opacity:0,offset:.8},{transform:'translate(-5%,30%)',opacity:0}],{duration:940,easing:'ease-out'})];
+  if(!N.hidden)ani.push(B.animate([{transform:'scale(1.3)'},{transform:'none'}],{duration:220,easing:'ease-out'}));};
+ const draw=()=>{const s=Math.floor((Date.now()-t0+40)/1000),k=o.est-s;set(q('.tr-t'),o.t);N.hidden=!(k>0);if(k>0){set(I[0],o.n);set(B,String(k));set(I[1],o.u);}
+  set(q('.tr-s'),k>0?(o.s||''):(typeof o.late==='function'?o.late(s):o.late));return s;};
+ const tick=()=>{if(!o)return;const s=draw();if(s>0&&near())pics();if(s<90)move();tm=setTimeout(tick,Math.max(120,1000-((Date.now()-t0)%1000)));}; /* 数字が変わるのと同じ瞬間に、しずくが飛び出す */
+ return {el:el,pic:()=>{if(o&&Date.now()-t0>400&&near())pics();},on:()=>!!o,ms:()=>Date.now()-t0,
+  show(n){const k=JSON.stringify(n);if(o&&k===last)return;const fresh=!o||n.est!==o.est||n.id!==o.id;last=k;o=n;if(fresh){t0=Date.now();clearTimeout(tm);el.hidden=false;clearTimeout(im);im=setTimeout(()=>{if(near())pics();},400);tick();}else draw();}, /* 絵は0.4秒あと：先に予約の通信を出してから */
+  hide(){if(!o)return;o=null;last='';clearTimeout(tm);clearTimeout(im);ani.forEach(a=>{try{a.cancel();}catch(e){}});ani=[];el.hidden=true;}};
+};
+
+const X={
+ busy:{es:'Buscando horarios disponibles',en:'Checking available times',ja:'空き時間を確認しています'},
+ send:{es:'Enviando su solicitud',en:'Sending your request',ja:'ご希望を送っています'},
+ cam:{es:'Enviando su solicitud de cambio',en:'Sending your change request',ja:'変更の希望を送っています'},
+ pic:{es:'Enviando su solicitud y sus fotos',en:'Sending your request and photos',ja:'ご希望とお写真を送っています'},
+ code:{es:'Solicitando su código',en:'Requesting your code',ja:'確認コードを手配しています'},
+ my:{es:'Buscando su cita',en:'Finding your appointment',ja:'ご予約を確認しています'},
+ stay:{es:'No cierre esta página, por favor.',en:'Please do not close this page.',ja:'このままお待ちください。'},
+ late:{es:'Un momento más, por favor.',en:'Just a little longer, please.',ja:'もう少しお待ちください。'},
+ n:{es:'Aprox.',en:'About',ja:'あと約'},u:{es:'s',en:'s',ja:'秒'}};
+const x=k=>X[k][LANG]||X[k].es,W=(id,est,t,s)=>({id:id,est:est,t:t,s:s||'',late:x('late'),n:x('n'),u:x('u')});
+/* 1) 空き時間の読み込み（カレンダーの上の1行）。何もおおわない・メニューも日付も今までどおり押せる */
+const s2=document.getElementById('s2box'),ch=s2&&s2.querySelector('.cal-h');
+const wait=()=>!BUSY_OK&&!BZ_FAIL;
+if(ch&&wait()&&!document.querySelector('#app.noid')){const S=TORA('ln');ch.parentNode.insertBefore(S.el,ch);S.show(W('busy',5,x('busy'),''));
+ const iv=setInterval(()=>{if(wait()&&S.el.isConnected){S.pic();return;}clearInterval(iv);const r=S.el.getBoundingClientRect(),h=r.height;S.hide();
+  if(h&&r.top<innerHeight){ /* 見えている・もう通りすぎた時は、場所だけ残して日付がずれないようにする（押しまちがい防止）。画面の下に出たら、たたむ */
+   S.el.hidden=false;S.el.style.visibility='hidden';if('IntersectionObserver' in window)new IntersectionObserver((es,io)=>{const b=es[0].boundingClientRect;if(!es[0].isIntersecting&&b.top>=innerHeight){io.disconnect();S.el.remove();}}).observe(S.el);}
+  else S.el.remove();},200);}
+/* 2) 変更のページ：今の予約の読み込み（箱の中。読めたら箱の中身ごと入れかわる） */
+const cb=document.getElementById('curBox');
+if(CAMBIO&&cb&&cb.textContent===T('cLoading')){const M=TORA('ln');cb.textContent='';cb.appendChild(M.el);M.show(W('my',4,x('my'),''));const mv=setInterval(()=>{if(!M.el.isConnected){clearInterval(mv);M.hide();}},300);}
+/* 3) 送るボタンのあと（コードを頼む・予約を送る・写真つき・送り直し・支払いの画面を開く） */
+const g=document.getElementById('go');
+if(g){const F=TORA('fx');document.body.appendChild(F.el);let iv=0,ask=false;
+ const see=()=>{if(!EVS.busy||!g.isConnected){clearInterval(iv);iv=0;F.hide();return;}
+  if(!iv){ask=!CAMBIO&&evAsk();iv=setInterval(see,200);}
+  const t=g.textContent;
+  F.show(t===T('sending')?(ask?W('code',5,x('code'),x('stay')):W('send',6,x(CAMBIO?'cam':'send'),x('stay'))):t===T('picSending')?W('pic',12,x('pic'),x('stay')):W('etc',0,t,''));}; /* 送り直し・支払いの画面：秒数が分からないので数字は出さない */
+ new MutationObserver(()=>{if(EVS.busy&&!iv)see();}).observe(g,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+ addEventListener('pagehide',()=>{clearInterval(iv);iv=0;F.hide();});}
+}catch(e){}})();
+</script></body></html>
