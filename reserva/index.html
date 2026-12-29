@@ -707,7 +707,7 @@ body.polOpen{overflow:hidden}
 <link rel="alternate" hreflang="ja" href="https://thehomehair.com/reserva/?lang=ja">
 <link rel="alternate" hreflang="x-default" href="https://thehomehair.com/reserva/">
 <script>(function(){var B="https://thehomehair.com",P="/reserva/",T={},D={"es": "Reserve su cita en THE HOME Hair re-creative, estética y peluquería japonesa en Condesa, CDMX: corte de cabello, color, alaciado japonés y más. Elija menú, día y hora.", "en": "Book your appointment at THE HOME Hair re-creative, Japanese hair salon in Condesa, Mexico City: haircuts, color, Japanese hair straightening and more. Choose menu, day and time.", "ja": "THE HOME Hair re-creative（メキシコシティ・コンデサにある日本人美容室）のご予約。カット・カラー・縮毛矯正など。メニュー・日にち・時間を選べます。"},K={};var q=(new URLSearchParams(location.search).get("lang")||"").toLowerCase(),l=["es","en","ja"].indexOf(q)>=0?q:"";var c=document.createElement("link");c.rel="canonical";c.href=B+P+(l?"?lang="+l:"");document.head.appendChild(c);function put(){var k=(document.documentElement.lang||"es").slice(0,2).toLowerCase();if(!D[k])k="es";if(T[k])document.title=T[k];var m=document.querySelector('meta[name="description"]');if(m)m.setAttribute("content",D[k]);var s=document.getElementById("th-salon-ld");if(s&&K[k]){try{var j=JSON.parse(s.textContent);if(j.keywords!==K[k]){j.keywords=K[k];s.textContent=JSON.stringify(j);}}catch(e){}}}function go(){put();try{new MutationObserver(put).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});}catch(e){}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();</script>
-</head>
+<style>#trLens .chip,#hLens .chip{padding:0 0 7px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;align-items:center}.bsub{grid-template-columns:repeat(4,minmax(0,1fr))!important}.bsub .chip:first-child{grid-column:span 2}.bsub .chip{padding:0 0 7px!important;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;white-space:normal!important;line-height:1.25}.bl{font-weight:inherit;word-break:keep-all}.bp{display:flex;width:100%;gap:0}.bp .lp{flex:1 1 0;min-width:0}.bp .lp+.lp{border-left:2px solid #3a2a20}.lp{display:block;width:100%;height:auto;aspect-ratio:5/7;object-fit:cover;margin:0 0 6px;border-bottom:2px solid #3a2a20}</style></head>
 <body><!-- 【下書き 10/6 トップと同じデザイン】名刺のジグザグの外枠（四辺＋四隅）トップと同じ -->
 <div class="fz fz-t" aria-hidden="true"></div><div class="fz fz-b" aria-hidden="true"></div><div class="fz fz-l" aria-hidden="true"></div><div class="fz fz-r" aria-hidden="true"></div><div class="fz fz-c fz-tl" aria-hidden="true"></div><div class="fz fz-c fz-tr" aria-hidden="true"></div><div class="fz fz-c fz-bl" aria-hidden="true"></div><div class="fz fz-c fz-br" aria-hidden="true"></div>
 <a class="totop" id="toTop" href="https://thehomehair.com/"><span aria-hidden="true">←</span> <b id="toTopT">Inicio</b></a><!-- 【10/7 Nory】どこにいても見える「トップへ戻る」 -->
@@ -1920,7 +1920,7 @@ function bUI(){const k=BR.find(i=>sel.menus.indexOf(i)>=0);bG.classList.toggle('
 MENUS.forEach((m,i)=>{
  if(i===BR[0]){bG=document.createElement('button');bG.className='chip';bG.onclick=()=>{bOpen=!bOpen;bUI();};mEl.appendChild(bG);
   bSub=document.createElement('div');bSub.className='bsub';mEl.appendChild(bSub);}
- const isB=BR.indexOf(i)>=0;const b=document.createElement('button');b.className='chip';b.innerHTML=(isB?BRS[i][LANG]:m[1][LANG])+'<span>'+price(m)+'</span>';
+ const isB=BR.indexOf(i)>=0;const b=document.createElement('button');b.className='chip';b.innerHTML=(isB?'<div class="bp">'+{7:['S','M'],8:['L'],9:['LL']}[i].map(k=>'<img class="lp" src="/len_'+k+'.webp" width="250" height="350" alt="">').join('')+'</div><b class="bl">'+BRS[i][LANG].replace('スーパーロング','スーパー<wbr>ロング')+'</b>':m[1][LANG])+'<span>'+price(m)+'</span>'; /* 【12/29】シャンプーブローの長さにも絵 */
  b.onclick=()=>{const k=sel.menus.indexOf(i);if(k>=0){sel.menus.splice(k,1);b.classList.remove('on');if(isB)bOpen=false; /* 【10/8 Nory】シャンプーブローを外したら長さのボタンも閉じる */}else{if(i===2&&hasCut())return; /* 【カットと前髪カット 10/29】カットを選んでいる間は前髪カットを足さない（灰色・押せない。変更のページの読み込みでも足さない） */if(isB)BR.forEach(j=>{const q=sel.menus.indexOf(j);if(q>=0){sel.menus.splice(q,1);mBtn[j].classList.remove('on');}});cutX(i);sel.menus.push(i);b.classList.add('on');}bUI();colorUI();upd();};
  mBtn[i]=b;(isB?bSub:mEl).appendChild(b);});
 bUI();
@@ -1973,7 +1973,7 @@ sel.trlen=null;
 const trLenOn=()=>sel.menus.indexOf(6)>=0; // 男性・女性とも同じ表（Nory 10/21）
 const discCutTreat=()=>(trLenOn()&&sel.trlen&&(sel.menus.indexOf(0)>=0||sel.menus.indexOf(1)>=0))?TR_DISC_CUT[sel.trlen]:0;
 const trEl=document.getElementById('trLens');
-TR_LENS.forEach(k=>{const b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed','false');b.innerHTML=k+'<span>'+TR_LN[k][LANG]+'</span><small>'+TR_LF[k][LANG]+'</small>';b.setAttribute('aria-label',k+' – '+TR_LN[k][LANG].replace('<wbr>','')+' – '+TR_LF[k][LANG]);
+TR_LENS.forEach(k=>{const b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed','false');b.innerHTML='<img class="lp" src="/len_'+k+'.webp" width="250" height="350" alt="">'+k+'<span>'+TR_LN[k][LANG]+'</span><small>'+TR_LF[k][LANG]+'</small>';b.setAttribute('aria-label',k+' – '+TR_LN[k][LANG].replace('<wbr>','')+' – '+TR_LF[k][LANG]);
  b.onclick=()=>{sel.trlen=sel.trlen===k?null:k;sel.hlen=sel.trlen; /* 【11/13】髪の長さと同じ値 */trMark();upd();};trEl.appendChild(b);});
 function trMark(){[...trEl.children].forEach((x,i)=>{const on=TR_LENS[i]===sel.trlen;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false');});}
 function trPriceTxt(dd){const v=sel.trlen&&TR_PRICE[sel.trlen];if(v==null)return price(MENUS[6]);return Array.isArray(v)?rangeTxt(v[0]-dd,v[1]-dd):fromTxt(v-dd,true);} /* 【10/21 Nory】長さを選んでも「〜」は付けたまま（当日に長さ・量で確定） */
@@ -1982,7 +1982,7 @@ function trUI(){const on=sel.menus.indexOf(6)>=0;document.getElementById('trBox'
 // 【11/13 Nory】髪の長さ（S・M・L・LL。トリートメントの長さと同じ区切り・同じ言葉）
 sel.hlen=null;
 const hEl=document.getElementById('hLens');
-TR_LENS.forEach(k=>{const b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed','false');b.innerHTML=k+'<span>'+TR_LN[k][LANG]+'</span><small>'+TR_LF[k][LANG]+'</small>';b.setAttribute('aria-label',k+' – '+TR_LN[k][LANG].replace('<wbr>','')+' – '+TR_LF[k][LANG]);
+TR_LENS.forEach(k=>{const b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed','false');b.innerHTML='<img class="lp" src="/len_'+k+'.webp" width="250" height="350" alt="">'+k+'<span>'+TR_LN[k][LANG]+'</span><small>'+TR_LF[k][LANG]+'</small>';b.setAttribute('aria-label',k+' – '+TR_LN[k][LANG].replace('<wbr>','')+' – '+TR_LF[k][LANG]);
  b.onclick=()=>{sel.hlen=sel.hlen===k?null:k;hMark();upd();};hEl.appendChild(b);});
 function hMark(){[...hEl.children].forEach((x,i)=>{const on=TR_LENS[i]===sel.hlen;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false');});}
 function lenUI(){const rq=lenReq(),tr=trLenOn();document.getElementById('lenBox').hidden=!(rq&&!tr);document.getElementById('tnL').hidden=!(rq&&!tr&&!sel.hlen);document.getElementById('tnL2').hidden=!(rq&&tr&&!sel.trlen);hMark();}
@@ -2586,4 +2586,5 @@ sendR=function(o){
 })();
 
 </script>
-</body></html>
+<script>/* 【12/29】ホームのメニューを押すと、そのメニューを選んだ状態で開く */
+(function(){try{var k=new URLSearchParams(location.search).get('set');var S={corteh:[0],cortem:[1],fleco:[2],color:[3],permh:[0,4],permm:[1,4],brush:[],alaciado:[5],trat:[6],cejas:[10]}[k];if(!S||CAMBIO)return;S.forEach(function(i){if(sel.menus.indexOf(i)<0&&mBtn[i])mBtn[i].click()});}catch(e){}})();</script></body></html>
