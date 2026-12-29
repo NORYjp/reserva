@@ -569,6 +569,14 @@ h2.acc{border-radius:14px;outline:none;transition:background-color .25s ease,col
 @media (max-width:819px){.two.ab .ab-v{margin-top:0!important}}
 .band.zb:not(.acc-hot):not(.acc-on) .big{color:var(--accent)}
 /* 【12/29 Nory】閉じている見出し（メニューと料金・営業時間・ご予約について）に人の絵。開いたら隠す */
+/* 12/29 Nory：商品・お客様の声・地図にも人の絵 */
+.pp{position:relative;width:fit-content;max-width:100%;margin:26px auto 0;border-bottom:3px solid #3a2a20}
+.two>div:has(>.pp){min-width:0}
+.pp img{display:block;height:auto;width:auto;max-height:280px;max-width:100%}
+.pp-tienda{border-bottom:0}.pp-tienda + .dv{margin-top:0}
+@media (max-width:819px){.pp-voz{border-bottom:0;margin-bottom:-52px}}
+@media (min-width:820px){.pp{margin:34px 0 0}.pp img{max-height:clamp(280px,calc(100vh - 460px),360px)}.pp-tienda{margin-left:62px}}
+@media (min-width:1000px){.shop-one{position:relative}.pp-tienda{position:absolute;right:40px;bottom:0;margin:0;border-bottom:3px solid #3a2a20}.pp-tienda + .dv{margin-top:26px}}
 .mm{display:block;height:244px;width:auto;max-width:100%;margin:28px auto -56px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .zb.acc-on>.mm,.band.acc-on>.mm{display:none}
 @media (min-width:820px){.mm{position:absolute;right:max(112px,calc(50% - 440px));bottom:var(--bz);height:calc(100% - var(--bz)*2 - 14px);margin:0}}
@@ -790,6 +798,7 @@ body:not(.gate) .cue{visibility:hidden;animation:none}
     <div>
       <h2 class="big" data-t="shopBig"></h2>
       <p class="text" data-t="shopTx"></p>
+      <div class="pp pp-tienda" aria-hidden="true"><img src="/tienda_frascos.webp" alt="" width="490" height="640" loading="lazy" decoding="async"></div>
       <!-- Davinesのロゴを押すと商品ページへ（2026-10-05 Nory「ダビネスのロゴ、クリックヒアのように」） -->
       <a class="dv" href="/productos.html" data-href="productos" aria-label="Davines"><img src="/productos/img/davines_logo.svg" alt="Davines" width="200" height="60"><span class="dv-c"><span data-t="dvClick"></span> <i>→</i></span></a>
       <div class="stack"><a class="pill line" href="/productos.html" data-href="productos" data-t="shopBtn"></a></div>
@@ -807,6 +816,7 @@ body:not(.gate) .cue{visibility:hidden;animation:none}
       <p class="kicker" data-t="rvKick"></p>
       <h2 class="big" data-t="rvBig"></h2>
       <p class="rv-score"><b data-t="rvNum">4,9</b> <span class="rv-s">★★★★★</span> · <span data-t="rvCount"></span></p>
+      <div class="pp pp-voz" aria-hidden="true"><img src="/voz_microfono.webp" alt="" width="459" height="640" loading="lazy" decoding="async"></div>
     </div>
     <div>
       <div class="rv-deck-w rv-v3" id="rvBox">
@@ -891,7 +901,8 @@ document.getElementById('rvPv').onclick=function(){show(i-1);};
 
 <section class="fade">
   <div class="two">
-    <h2 class="big" data-t="accessBig"></h2>
+    <div><h2 class="big" data-t="accessBig"></h2>
+      <div class="pp pp-mapa" aria-hidden="true"><img src="/mapa_antiguo.webp" alt="" width="636" height="640" loading="lazy" decoding="async"></div></div>
     <div>
       <p class="addr">Calle Ensenada 138, Condesa,<br>C.P. 06100, CDMX</p>
       <!-- 地図：Googleマップをそのまま表示（2026-10-05 Nory「参考のページのように地図を」） -->
