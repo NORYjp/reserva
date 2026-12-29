@@ -568,6 +568,10 @@ h2.acc{border-radius:14px;outline:none;transition:background-color .25s ease,col
 .two.ab .ab-v video{position:absolute;inset:0;width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:cover;object-position:50% 50%}}
 @media (max-width:819px){.two.ab .ab-v{margin-top:0!important}}
 .band.zb:not(.acc-hot):not(.acc-on) .big{color:var(--accent)}
+/* 【12/29 Nory】閉じている見出し（メニューと料金・営業時間・ご予約について）に人の絵。開いたら隠す */
+.mm{display:block;height:244px;width:auto;max-width:100%;margin:28px auto -56px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.zb.acc-on>.mm,.band.acc-on>.mm{display:none}
+@media (min-width:820px){.mm{position:absolute;right:max(112px,calc(50% - 440px));bottom:var(--bz);height:calc(100% - var(--bz)*2 - 14px);margin:0}}
 /* ===== 【10/8 Nory「ククルカンは、カーソルが上に行ったり下に行くたびに動くように。小さいものも大きいものも」】
    見出し・小見出し・メニューの行・言葉の切りかえの蛇：カーソルが乗った時・離れた時（携帯は指でさわった時）に、1回くねる（約0.5秒）。
    見出しの蛇は、画面に入って伸びきったら hz-done（ときどきくねるだけ）に切りかえ、乗った時は hz-wig でくねる。付け外しは下のJS。
@@ -743,6 +747,7 @@ body:not(.gate) .cue{visibility:hidden;animation:none}
 <a class="pill line" href="/reserva/?src=web" data-href="reserva" data-t="book"></a>
     </div>
   </div>
+<img class="mm" src="/menu_mujer.webp" width="407" height="560" loading="lazy" decoding="async" alt="" onclick="this.parentNode.querySelector('h2.acc').click()">
 </div>
 
 <!-- 【10/8 Nory】営業時間・ご来店の前に も、メニューと料金と同じ「帯」の形（上下のギザギザのふち）に。中身・文は今のまま -->
@@ -759,6 +764,7 @@ body:not(.gate) .cue{visibility:hidden;animation:none}
       <div class="stack"><a class="pill line" href="/horario.html" data-href="horario" data-t="calendar"></a></div>
     </div>
   </div>
+<img class="mm" src="/hora_reloj.webp" width="440" height="560" loading="lazy" decoding="async" alt="" onclick="this.parentNode.querySelector('h2.acc').click()">
 </div>
 <div class="zb fade">
   <div class="band-in">
@@ -773,6 +779,7 @@ body:not(.gate) .cue{visibility:hidden;animation:none}
       </ol>
     </div>
   </div>
+<img class="mm" src="/cita_libreta.webp" width="399" height="560" loading="lazy" decoding="async" alt="" onclick="this.parentNode.querySelector('h2.acc').click()">
 </div>
 
 <div class="orn-stripe" aria-hidden="true"></div>
