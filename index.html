@@ -577,6 +577,21 @@ h2.acc{border-radius:14px;outline:none;transition:background-color .25s ease,col
 @media (max-width:819px){.pp-voz{border-bottom:0;margin-bottom:-52px}}
 @media (min-width:820px){.pp{margin:34px 0 0}.pp img{max-height:clamp(280px,calc(100vh - 460px),360px)}.pp-tienda{margin-left:62px}}
 @media (min-width:1000px){.shop-one{position:relative}.pp-tienda{position:absolute;right:40px;bottom:0;margin:0;border-bottom:3px solid #3a2a20}.pp-tienda + .dv{margin-top:26px}}
+/* 12/29 Nory：最初の画面に侍が外から歩いてくる。動くのは transform だけ */
+.smw{position:absolute;inset:0;overflow:hidden;z-index:1;pointer-events:none}
+.hero .smr{position:absolute;left:0;bottom:0;aspect-ratio:1064/1181;will-change:transform}
+.hero .smr div{position:absolute;inset:0;transform-origin:50% 100%}
+.hero .smr img{position:absolute;inset:auto;height:auto;max-width:none;object-fit:fill;opacity:1;filter:none;transform:none;animation:none}
+.hero .smr .s1{animation:smA 3.6s ease-in-out infinite}.hero .smr .s2{animation:smB 3.6s ease-in-out infinite}.hero .smr .sc{animation:smC 3.6s ease-in-out infinite}
+@keyframes smA{0%,16%,32%,48%,100%{transform:rotate(3deg)}8%,24%,40%{transform:rotate(-5.5deg)}}
+@keyframes smB{0%,16%,32%,48%,100%{transform:rotate(-3deg)}8%,24%,40%{transform:rotate(5.5deg)}}
+@keyframes smC{0%,46%,100%{transform:none}58%,78%{transform:rotate(-9deg)}68%,88%{transform:rotate(5deg)}}
+/* 12/29 Nory：男性メニュー・女性メニューのタブに 侍と和装の女性 */
+.stabs[role] button{padding:0 0 15px;overflow:hidden}
+.stabs[role] button::before{content:"";display:block;aspect-ratio:1/.94;margin-bottom:15px;border-bottom:2px solid #3a2a20;background:#d8a52c url(/tab_hombre.webp) 50% 100%/100% auto no-repeat}
+.stabs[role] button[data-g=m]::before{background-color:#8fb58a;background-image:url(/tab_mujer.webp)}
+@media(min-width:820px){.stabs[role] button{flex:0 1 300px}}
+.cue{transition:left .7s ease}.hero.sm-l .cue{left:22%}
 .mm{display:block;height:244px;width:auto;max-width:100%;margin:28px auto -56px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .zb.acc-on>.mm,.band.acc-on>.mm{display:none}
 @media (min-width:820px){.mm{position:absolute;right:max(112px,calc(50% - 440px));bottom:var(--bz);height:calc(100% - var(--bz)*2 - 14px);margin:0}}
@@ -1553,5 +1568,32 @@ put();try{new MutationObserver(put).observe(document.documentElement,{attributes
 </script>
 <!-- 【2026-11-12 web Davinesフライヤーの一時表示】ここまで -->
 <script>(function(){var G='m';function d(){var L=(document.documentElement.lang||'es').slice(0,2);if(!/^(es|en|ja)$/.test(L))L='es';document.querySelectorAll('.band [data-es]').forEach(function(e){e.textContent=e.dataset[L]});document.querySelectorAll('.sg a.r').forEach(function(e){e.href=e.getAttribute('href').replace(/&lang=[a-z]+/,'')+'&lang='+L});document.querySelectorAll('.stabs button,.sg').forEach(function(e){e.classList.toggle('on',e.dataset.g===G)})}
-document.querySelectorAll('.stabs button').forEach(function(b){b.onclick=function(e){e.stopPropagation();G=b.dataset.g;d()}});new MutationObserver(d).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});window.setG=function(g){G=g;d()};d()})();</script></body>
+document.querySelectorAll('.stabs button').forEach(function(b){b.onclick=function(e){e.stopPropagation();G=b.dataset.g;d()}});new MutationObserver(d).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});window.setG=function(g){G=g;d()};d()})();</script><!-- 12/29 Nory：侍が外から歩いてきて、ハサミをチョキチョキして通り過ぎる。その間「日本人ヘアサロン」の字が大きく光る。ページが全部開いたあとに読む・読めない時は何も出ない -->
+<script>
+(function(){
+var H=document.getElementById('top'),J=document.getElementById('jpLine'),c=navigator.connection||{},n=0,R;
+if(!H||!H.animate||matchMedia('(prefers-reduced-motion:reduce)').matches||c.saveData||/2g|3g/.test(c.effectiveType||''))return;
+function seen(){var r=H.getBoundingClientRect();return !document.hidden&&r.bottom>innerHeight*.6;}
+function walk(){
+ if(n>=3)return;if(!seen()){setTimeout(walk,8000);return;}n++;
+ var h=H.getBoundingClientRect(),tr=0,g=document.createRange();[].forEach.call(H.querySelectorAll('.logo,.catch,.sub>*,.jp-line,.cue span'),function(e){var q;if(e.tagName=='IMG')q=e.getBoundingClientRect();else{g.selectNodeContents(e);q=g.getBoundingClientRect();}var o=e==J?q.width*.11:e.classList.contains('resv')?22:0;tr=Math.max(tr,q.right+o);});
+ var side=(h.right-tr-44)/0.9009,pc=innerWidth>=820&&side>=170,room=h.bottom-J.getBoundingClientRect().bottom-16,
+ t=pc?Math.min(innerHeight*.48,innerWidth*.3,side):Math.max(96,Math.min(room,innerWidth*.52,230)),w=t*0.9009,X=h.width,a=X+12,b=pc?Math.max(X-w-84,tr-h.left+22):X-w-6,z=pc?a:-w-12,T=11000;
+ R.style.height=t+'px';R.style.width=w+'px';H.appendChild(R.parentNode);H.classList.add('sm-on');if(!pc)H.classList.add('sm-l');
+ var x=function(v){return 'translate3d('+v+'px,0,0)'},m=R.animate([{transform:x(a)},{transform:x(b),offset:.27},{transform:x(b),offset:.7},{transform:x(z)}],{duration:T,fill:'both'}),k=[],i;
+ for(i=0;i<=40;i++){var o=i/40,g=o<.27||o>.7;k.push({offset:o,transform:g?(i%2?'translateY(-2.5%) rotate('+(i%4==1?1.6:-1.6)+'deg)':'none'):'none'});}
+ R.firstChild.animate(k,{duration:T});
+ J.animate([{transform:'none',filter:'none'},{transform:'none',filter:'none',offset:.25},{transform:'scale(1.22)',filter:'brightness(1.5)',offset:.31},{transform:'scale(1.12)',filter:'brightness(1.25)',offset:.42},{transform:'scale(1.22)',filter:'brightness(1.5)',offset:.53},{transform:'scale(1.16)',filter:'brightness(1.3)',offset:.68},{transform:'none',filter:'none',offset:.76},{transform:'none',filter:'none'}],{duration:T,easing:'ease-in-out'});
+ var B=document.body,g0=B.classList.contains('gate'),q=function(){if(g0&&!B.classList.contains('gate')){removeEventListener('scroll',q);R.parentNode.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'}).onfinish=function(){m.finish();};}};addEventListener('scroll',q,{passive:true});
+ m.onfinish=function(){removeEventListener('scroll',q);R.parentNode.getAnimations().forEach(function(v){v.cancel();});J.getAnimations().forEach(function(v){v.cancel();});R.parentNode.remove();H.classList.remove('sm-on','sm-l');setTimeout(walk,20000);};
+}
+function load(){
+ var w=document.createElement('div');w.className='smw';w.setAttribute('aria-hidden','true');w.innerHTML='<div class="smr"><div><img class="sb" src="/samurai_sb.webp" alt="" width="594" height="722" decoding="async" style="left:5.17%;top:-0.34%;width:91.54%"><img class="s1" src="/samurai_s1.webp" alt="" width="57" height="308" decoding="async" style="left:2.73%;top:28.20%;width:8.74%;transform-origin:64.9% 54.8%"><img class="s2" src="/samurai_s2.webp" alt="" width="123" height="293" decoding="async" style="left:-0.38%;top:29.38%;width:18.98%;transform-origin:46.2% 54.8%"><img class="sh" src="/samurai_sh.webp" alt="" width="70" height="85" decoding="async" style="left:3.20%;top:49.53%;width:10.71%"><img class="sc" src="/samurai_sc.webp" alt="" width="87" height="307" decoding="async" style="left:87.03%;top:27.27%;width:13.35%;transform-origin:38.3% 74.6%"></div></div>';R=w.firstChild;
+ Promise.all([].map.call(R.querySelectorAll('img'),function(i){return i.decode();})).then(function(){setTimeout(walk,600);},function(){});
+}
+function start(){setTimeout(load,1200);}
+if(document.readyState==='complete')start();else addEventListener('load',start);
+})();
+</script>
+</body>
 </html>
